@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b16">
+<title>My Portfolio | Creative Developer</title>
+<meta name="description" content="Explore my interactive 3D developer portfolio and creative projects.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+<style>
+:root {
+  --bg: #080b16;
+  --panel: #101629;
+  --text: #f5f7ff;
+  --muted: #9ba6bd;
+  --blue: #70a5ff;
+  --purple: #a78bfa;
+  --line: rgba(255,255,255,.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,sans-serif;
+  overflow-x:hidden;
+}
+
+a { color:inherit; text-decoration:none; }
+
+button { font:inherit; }
+
+#progress {
+  position:fixed;
+  top:0; left:0;
+  height:3px;
+  width:0;
+  background:linear-gradient(90deg,#70a5ff,#c084fc);
+  z-index:9999;
+}
+
+#background {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  pointer-events:none;
+}
+
+.ambient {
+  position:fixed;
+  width:450px;
+  height:450px;
+  border-radius:50%;
+  filter:blur(120px);
+  opacity:.13;
+  pointer-events:none;
+  z-index:-1;
+}
+.ambient.one { background:#315dff; top:5%; left:-200px; }
+.ambient.two { background:#8c43ff; bottom:0; right:-220px; }
+
+.container { width:min(1160px,90%); margin:auto; }
+
+nav {
+  position:fixed;
+  top:15px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1160px,94%);
+  z-index:100;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 22px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(8,11,22,.78);
+  backdrop-filter:blur(20px);
+}
+
+.logo {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:21px;
+  font-weight:800;
+}
+.logo span { color:var(--blue); }
+
+.nav-links { display:flex; gap:27px; align-items:center; }
+.nav-links a { font-size:13px; color:var(--muted); transition:.3s; }
+.nav-links a:hover { color:white; }
+
+.nav-contact {
+  background:white;
+  color:#080b16!important;
+  padding:10px 17px;
+  border-radius:10px;
+  font-weight:700;
+}
+
+.menu-btn {
+  display:none;
+  color:white;
+  background:none;
+  border:0;
+  font-size:25px;
+  cursor:pointer;
+}
+
+.hero {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  align-items:center;
+  gap:30px;
+  padding-top:110px;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  padding:9px 14px;
+  border-radius:50px;
+  color:#b9c8e8;
+  font-size:12px;
+  margin-bottom:25px;
+}
+
+.dot {
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#5df0ad;
+  box-shadow:0 0 12px #5df0ad;
+}
+
+.hero h1 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:clamp(45px,6.2vw,82px);
+  line-height:1.04;
+  letter-spacing:-4px;
+  margin-bottom:23px;
+}
+
+.gradient {
+  background:linear-gradient(100deg,#72a8ff,#b794ff,#e0a5ff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p {
+  color:var(--muted);
+  line-height:1.9;
+  max-width:490px;
+  font-size:15px;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:13px;
+  margin-top:32px;
+}
+
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:14px 21px;
+  border-radius:11px;
+  font-size:13px;
+  font-weight:700;
+  transition:.3s;
+  border:1px solid var(--line);
+  cursor:pointer;
+}
+.btn.primary {
+  background:linear-gradient(110deg,#659cff,#9979ff);
+  border:0;
+  color:white;
+}
+.btn.secondary { background:rgba(255,255,255,.04); }
+.btn:hover { transform:translateY(-4px); box-shadow:0 10px 35px #638dff30; }
+
+.hero-note {
+  margin-top:34px;
+  font-size:12px;
+  color:#75829d;
+}
+
+.hero-visual {
+  height:510px;
+  position:relative;
+  display:grid;
+  place-items:center;
+}
+
+#three-container {
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+}
+
+.orbit-label {
+  position:absolute;
+  padding:11px 15px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:rgba(15,22,43,.85);
+  backdrop-filter:blur(12px);
+  font-size:12px;
+  color:#cbd8f5;
+  animation:float 4s ease-in-out infinite;
+}
+.orbit-label.a { top:20%; left:0; }
+.orbit-label.b { right:0; top:38%; animation-delay:-2s; }
+.orbit-label.c { bottom:13%; left:12%; animation-delay:-1s; }
+
+@keyframes float {
+  50% { transform:translateY(-13px); }
+}
+
+section { padding:110px 0; }
+
+.section-heading { margin-bottom:42px; }
+.section-heading small {
+  color:var(--blue);
+  font-size:12px;
+  letter-spacing:3px;
+  font-weight:700;
+}
+.section-heading h2 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:clamp(32px,5vw,49px);
+  margin-top:13px;
+  letter-spacing:-2px;
+}
+.section-heading p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+  margin-top:12px;
+}
+
+.about-grid {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:22px;
+}
+
+.panel {
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border-radius:20px;
+  padding:30px;
+  transition:.3s;
+}
+.panel:hover { border-color:#759fff60; transform:translateY(-4px); }
+
+.about-text {
+  color:var(--muted);
+  font-size:14px;
+  line-height:2;
+  margin-top:18px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-top:24px;
+}
+.stat {
+  padding:18px;
+  background:rgba(255,255,255,.035);
+  border-radius:13px;
+}
+.stat strong { display:block; font-size:23px; color:#a6c4ff; }
+.stat span { font-size:11px; color:var(--muted); }
+
+.profile-card {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  min-height:310px;
+}
+.avatar {
+  width:100px;height:100px;
+  border-radius:30px;
+  display:grid;
+  place-items:center;
+  font-size:42px;
+  background:linear-gradient(135deg,#618eff,#a27aff);
+  box-shadow:0 0 60px #638dff40;
+  margin-bottom:20px;
+}
+.profile-card h3 { font-size:20px; }
+.profile-card p { color:var(--muted); font-size:13px; margin-top:9px; }
+
+.projects-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+
+.project-card {
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:19px;
+  background:rgba(255,255,255,.025);
+  transition:.35s;
+}
+.project-card:hover {
+  transform:translateY(-9px);
+  border-color:#8aabff80;
+  box-shadow:0 20px 60px #0005;
+}
+
+.project-art {
+  height:190px;
+  display:grid;
+  place-items:center;
+  font-size:57px;
+  position:relative;
+  overflow:hidden;
+}
+.art-one { background:linear-gradient(135deg,#192e5d,#5c48a0); }
+.art-two { background:linear-gradient(135deg,#123e39,#216f67); }
+.art-three { background:linear-gradient(135deg,#3d205f,#884d9e); }
+
+.project-art::before {
+  content:"";
+  width:170px;height:170px;
+  border:1px solid #ffffff40;
+  border-radius:50%;
+  position:absolute;
+  animation:spin 15s linear infinite;
+}
+.project-art span { z-index:1; filter:drop-shadow(0 8px 20px #0008); }
+
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.project-info { padding:23px; }
+.project-info h3 { font-size:18px; }
+.project-info p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  margin:13px 0 18px;
+}
+.tags { display:flex; flex-wrap:wrap; gap:7px; }
+.tags span {
+  font-size:10px;
+  color:#b8cbf5;
+  border:1px solid var(--line);
+  padding:6px 9px;
+  border-radius:20px;
+}
+
+.project-link {
+  display:inline-block;
+  margin-top:20px;
+  font-size:12px;
+  color:#9ebaff;
+}
+
+.skills-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+.skill {
+  padding:23px 17px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:rgba(255,255,255,.025);
+  transition:.3s;
+}
+.skill:hover { transform:translateY(-5px); background:#17213a; }
+.skill-icon { font-size:27px; margin-bottom:14px; }
+.skill h3 { font-size:14px; }
+.skill p { color:var(--muted); font-size:11px; margin-top:7px; line-height:1.6; }
+
+.contact-box {
+  text-align:center;
+  padding:65px 25px;
+  border:1px solid #829fff40;
+  border-radius:25px;
+  background:radial-gradient(ellipse at top,#314a8730,transparent 70%),#101629;
+}
+.contact-box h2 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:clamp(32px,5vw,53px);
+  letter-spacing:-2px;
+}
+.contact-box p {
+  color:var(--muted);
+  font-size:14px;
+  margin:18px 0 27px;
+}
+
+footer {
+  padding:28px 0;
+  border-top:1px solid var(--line);
+  color:#74809a;
+  font-size:12px;
+}
+.footer-inner {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.reveal {
+  opacity:0;
+  transform:translateY(25px);
+}
+.reveal.visible { opacity:1; transform:translateY(0); transition:opacity .7s,transform .7s; }
+
+@media(max-width:850px) {
+  .hero { grid-template-columns:1fr; padding-top:140px; }
+  .hero-visual { height:420px; }
+  .about-grid { grid-template-columns:1fr; }
+  .projects-grid { grid-template-columns:repeat(2,1fr); }
+  .skills-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:600px) {
+  nav { padding:12px 16px; }
+  .menu-btn { display:block; }
+  .nav-links {
+    display:none;
+    position:absolute;
+    top:60px;
+    left:0;right:0;
+    padding:22px;
+    flex-direction:column;
+    align-items:stretch;
+    background:#101629;
+    border:1px solid var(--line);
+    border-radius:15px;
+  }
+  .nav-links.open { display:flex; }
+  .nav-links a { padding:8px; }
+  .hero h1 { letter-spacing:-2px; }
+  .hero-visual { height:340px; }
+  .orbit-label { font-size:10px; padding:8px; }
+  section { padding:75px 0; }
+  .projects-grid { grid-template-columns:1fr; }
+  .panel { padding:23px; }
+  .footer-inner { flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+<div id="progress"></div>
+<div class="ambient one"></div>
+<div class="ambient two"></div>
+<canvas id="background"></canvas>
+
+<nav>
+  <a href="#home" class="logo">PORTFOLIO<span>.</span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact" class="nav-contact">Let's Talk ↗</a>
+  </div>
+</nav>
+
+<main>
+  <div class="container">
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <div class="eyebrow"><span class="dot"></span> CREATIVE DEVELOPER • DIGITAL BUILDER</div>
+        <h1>Building<br>the <span class="gradient">Future</span><br>in 3D.</h1>
+        <p>
+          Hello! I'm a creative developer who loves turning bold ideas
+          into interactive digital experiences. I build websites,
+          experiment with AI and explore the world of technology.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#projects">Explore Projects ↗</a>
+          <a class="btn secondary" href="#about">Discover More ↓</a>
+        </div>
+        <div class="hero-note">✦ DESIGNING • BUILDING • EXPERIMENTING</div>
+      </div>
+
+      <div class="hero-visual">
+        <div id="three-container"></div>
+        <div class="orbit-label a">✦ Creative Thinking</div>
+        <div class="orbit-label b">◈ 3D Experiences</div>
+        <div class="orbit-label c">⌘ Future Technology</div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-heading reveal">
+        <small>01 / ABOUT ME</small>
+        <h2>More than just <span class="gradient">code.</span></h2>
+        <p>A curious mind, a creative approach and a passion for building.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="panel reveal">
+          <h3>My Digital Journey</h3>
+          <p class="about-text">
+            I'm passionate about technology, web development, artificial
+            intelligence and electronics. I enjoy creating useful projects
+            that combine creativity with real-world problem solving.
+            My goal is to keep learning, experimenting and building
+            things that make a difference.
+          </p>
+          <div class="stats">
+            <div class="stat"><strong>AI</strong><span>Exploring innovation</span></div>
+            <div class="stat"><strong>3D</strong><span>Creative experiences</span></div>
+            <div class="stat"><strong>WEB</strong><span>Digital development</span></div>
+            <div class="stat"><strong>IoT</strong><span>Smart technology</span></div>
+          </div>
+        </div>
+
+        <div class="panel profile-card reveal">
+          <div class="avatar">✦</div>
+          <h3>Your Name Here</h3>
+          <p>Developer • Creator • Innovator</p>
+          <p>Turning imagination into digital reality.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects">
+      <div class="section-heading reveal">
+        <small>02 / SELECTED WORK</small>
+        <h2>Ideas into <span class="gradient">reality.</span></h2>
+        <p>A selection of projects and experiments I'm passionate about.</p>
+      </div>
+
+      <div class="projects-grid">
+        <article class="project-card reveal">
+          <div class="project-art art-one"><span>📚</span></div>
+          <div class="project-info">
+            <h3>OrangeLearn</h3>
+            <p>An educational platform concept designed to make learning more interactive, accessible and engaging.</p>
+            <div class="tags"><span>Education</span><span>Web</span><span>AI</span></div>
+            <a class="project-link" href="https://orange-learn.netlify.app/" target="_blank" rel="noopener">Explore Project ↗</a>
+          </div>
+        </article>
+
+        <article class="project-card reveal">
+          <div class="project-art art-two"><span>🌳</span></div>
+          <div class="project-info">
+            <h3>FOREST X</h3>
+            <p>A smart environmental monitoring concept combining robotics, sensors and intelligent analysis.</p>
+            <div class="tags"><span>ESP32</span><span>IoT</span><span>Robotics</span></div>
+            <a class="project-link" href="#contact">Discover More ↗</a>
+          </div>
+        </article>
+
+        <article class="project-card reveal">
+          <div class="project-art art-three"><span>🤟</span></div>
+          <div class="project-info">
+            <h3>SignBridge AI</h3>
+            <p>An accessibility-focused concept exploring gesture recognition and communication technology.</p>
+            <div class="tags"><span>AI</span><span>Computer Vision</span><span>Accessibility</span></div>
+            <a class="project-link" href="#contact">Discover More ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="section-heading reveal">
+        <small>03 / MY TOOLKIT</small>
+        <h2>Technology I <span class="gradient">explore.</span></h2>
+        <p>Tools and fields that help turn ideas into projects.</p>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill reveal"><div class="skill-icon">🌐</div><h3>HTML & CSS</h3><p>Web structure and visual design.</p></div>
+        <div class="skill reveal"><div class="skill-icon">⚡</div><h3>JavaScript</h3><p>Interactive digital experiences.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🧊</div><h3>Three.js</h3><p>Exploring 3D web graphics.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🤖</div><h3>Artificial Intelligence</h3><p>Exploring intelligent applications.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🔌</div><h3>Arduino & ESP32</h3><p>Electronics and smart systems.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🎨</div><h3>UI / UX Design</h3><p>Designing intuitive interfaces.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🐙</div><h3>GitHub</h3><p>Version control and collaboration.</p></div>
+        <div class="skill reveal"><div class="skill-icon">🚀</div><h3>Deployment</h3><p>Publishing projects online.</p></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-box reveal">
+        <div class="eyebrow">✦ OPEN TO NEW IDEAS</div>
+        <h2>Have an idea?<br><span class="gradient">Let's create it.</span></h2>
+        <p>I'm always excited to explore technology and creative projects.</p>
+        <a class="btn primary" href="mailto:your-email@example.com">Contact Me ↗</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> My Portfolio. Built with curiosity.</span>
+    <span>Designed for the future ✦</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// Mobile navigation
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+  navLinks.classList.toggle("open");
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => navLinks.classList.remove("open"));
+});
+
+// Scroll progress
+window.addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = max > 0 ? window.scrollY / max * 100 : 0;
+  document.getElementById("progress").style.width = progress + "%";
+});
+
+// Reveal sections
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+// Intro animation
+if (window.gsap) {
+  gsap.from(".hero-content > *", {
+    y: 30,
+    opacity: 0,
+    duration: 1,
+    stagger: 0.13,
+    ease: "power3.out"
+  });
+}
+
+// Three.js interactive 3D scene
+import("three").then(THREE => {
+  const container = document.getElementById("three-container");
+
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+  );
+  camera.position.z = 6.5;
+
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setClearColor(0x000000, 0);
+  container.appendChild(renderer.domElement);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const geometry = new THREE.IcosahedronGeometry(1.35, 2);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x719cff,
+    metalness: 0.7,
+    roughness: 0.2,
+    flatShading: true,
+    emissive: 0x152c68,
+    emissiveIntensity: 0.4
+  });
+
+  const core = new THREE.Mesh(geometry, material);
+  group.add(core);
+
+  const wire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.48, 1),
+    new THREE.MeshBasicMaterial({
+      color: 0xa88bff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.5
+    })
+  );
+  group.add(wire);
+
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: 0x8ab7ff,
+    transparent: true,
+    opacity: 0.75
+  });
+
+  const ring1 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.0, 0.009, 12, 120),
+    ringMaterial
+  );
+  ring1.rotation.x = 1.15;
+  group.add(ring1);
+
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(2.25, 0.008, 12, 120),
+    new THREE.MeshBasicMaterial({
+      color: 0xb08aff,
+      transparent: true,
+      opacity: 0.55
+    })
+  );
+  ring2.rotation.y = 1.2;
+  ring2.rotation.x = 0.4;
+  group.add(ring2);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.4));
+
+  const light1 = new THREE.PointLight(0x6d9fff, 35);
+  light1.position.set(3, 4, 4);
+  scene.add(light1);
+
+  const light2 = new THREE.PointLight(0xa76dff, 25);
+  light2.position.set(-3, -2, 3);
+  scene.add(light2);
+
+  // Floating particles
+  const count = 700;
+  const positions = new Float32Array(count * 3);
+
+  for (let i = 0; i < count * 3; i += 3) {
+    positions[i] = (Math.random() - 0.5) * 12;
+    positions[i + 1] = (Math.random() - 0.5) * 12;
+    positions[i + 2] = (Math.random() - 0.5) * 8;
+  }
+
+  const particleGeometry = new THREE.BufferGeometry();
+  particleGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(positions, 3)
+  );
+
+  const particles = new THREE.Points(
+    particleGeometry,
+    new THREE.PointsMaterial({
+      color: 0x8baeff,
+      size: 0.018,
+      transparent: true,
+      opacity: 0.8
+    })
+  );
+  scene.add(particles);
+
+  let mouseX = 0;
+  let mouseY = 0;
+
+  window.addEventListener("pointermove", e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+  });
+
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const t = clock.getElapsedTime();
+
+    core.rotation.y = t * 0.25;
+    core.rotation.x = t * 0.17;
+
+    wire.rotation.y = -t * 0.18;
+    wire.rotation.x = t * 0.12;
+
+    ring1.rotation.z = t * 0.12;
+    ring2.rotation.z = -t * 0.1;
+
+    group.rotation.y += (mouseX - group.rotation.y) * 0.025;
+    group.rotation.x += (-mouseY - group.rotation.x) * 0.025;
+
+    group.position.y = Math.sin(t * 0.8) * 0.1;
+    particles.rotation.y = t * 0.012;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  const resizeObserver = new ResizeObserver(() => {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (!w || !h) return;
+
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  });
+
+  resizeObserver.observe(container);
+
+}).catch(error => {
+  console.error("3D scene could not load:", error);
+  document.getElementById("three-container").innerHTML =
+    '<div style="display:grid;place-items:center;height:100%;color:#9ba6bd">3D preview requires an internet connection and WebGL.</div>';
+});
+</script>
+</body>
+</html>
